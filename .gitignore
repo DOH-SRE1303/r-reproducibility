@@ -54,3 +54,4 @@ src/*.dll
 /.quarto/
 /_site/
 **/*.quarto_ipynb
+slides/.quarto/
