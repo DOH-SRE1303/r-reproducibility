@@ -1,0 +1,3 @@
+# Copy to .Renviron locally. Do not commit the copied file.
+# DATA_ROOT=/path/to/approved/data
+# SERVICE_TOKEN=replace_me

@@ -1,0 +1,8 @@
+project:
+  type: default
+  output-dir: _site
+  render:
+    - reproducible-r-projects.qmd
+
+execute:
+  freeze: auto

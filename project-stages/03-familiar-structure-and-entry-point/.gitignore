@@ -1,0 +1,11 @@
+.Rhistory
+.RData
+.Rproj.user/
+.Renviron
+renv/library/
+renv/staging/
+.quarto/
+_freeze/
+
+# Keep raw/local data out of Git unless explicitly approved
+/data/raw/
