@@ -4,4 +4,9 @@
 .reveal .subtitle { color: #4f6573; }
 .reveal table { font-size: 0.72em; }
 .reveal pre code { max-height: 620px; font-size: 0.78em; }
-.reveal .mermaid { font-size: 0.78em; }
+.reveal .mermaid { max-width: 100%; }
+.reveal .slide-number {
+  right: 12px;
+  left: auto;
+  bottom: 8px;
+}

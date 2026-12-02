@@ -36,10 +36,6 @@ vignettes/*.pdf
 *.utf8.md
 *.knit.md
 
-# R Environment Variables
-.Renviron
-.env
-
 # pkgdown site
 docs/
 
@@ -53,3 +49,8 @@ rsconnect/
 src/*.o
 src/*.so
 src/*.dll
+
+# Quarto project build and execution files
+/.quarto/
+/_site/
+**/*.quarto_ipynb

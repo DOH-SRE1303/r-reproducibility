@@ -21,12 +21,13 @@ Creates cleaned data, a monthly summary, and an HTML report.
 - Project packages restored from `renv.lock`
 
 ## Data and configuration
-`config.R` contains shared, nonsecret options. Keep credentials and machine-specific settings in a local `.Renviron` file; never commit it.
+`config.R` contains shared, non-sensitive project settings. If the project needs local credentials, use `keyring` with the operating system credential store; cloud automation should use its approved secret store. This example uses built-in data and needs no credentials.
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"wrappingWidth": 120}}}%%
 flowchart LR
   A[airquality] --> B[main.R]
-  B --> C[clean data]
-  C --> D[monthly summary]
-  D --> E[HTML report]
+  B --> C[Clean]
+  C --> D[Means]
+  D --> E[Report]
 ```

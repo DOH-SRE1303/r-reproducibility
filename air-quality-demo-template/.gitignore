@@ -1,0 +1,15 @@
+# R and IDE state
+.Rhistory
+.RData
+.Rproj.user/
+
+# renv package library and temporary files
+renv/library/
+renv/staging/
+
+# Quarto execution state
+.quarto/
+_freeze/
+
+# Local or restricted data
+/data/raw/

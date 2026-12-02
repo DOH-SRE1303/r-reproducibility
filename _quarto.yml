@@ -1,8 +1,8 @@
 project:
   type: default
-  output-dir: _site
+  output-dir: .
   render:
-    - reproducible-r-projects.qmd
+    - slides/reproducible-r-projects.qmd
 
 execute:
   freeze: auto

@@ -49,7 +49,7 @@ Open the demo repository. Explain that the goal is not a perfect time capsule; i
 
 | Minutes | We will do |
 |---|---|
-| 0–5 | Define a runnable handoff |
+| 0–5 | Define the handoff and why GitHub |
 | 5–12 | Create an empty GitHub repo and clone it |
 | 12–22 | Document before analysis |
 | 22–32 | Use a shallow, reusable R project structure |
@@ -58,28 +58,42 @@ Open the demo repository. Explain that the goal is not a perfect time capsule; i
 | 50–55 | Handle data, configuration, and secrets |
 | 55–60 | Rerun from a clean clone |
 
+## Why Git and GitHub?
+
+Production code moves from a developer's desktop or development environment into cloud-based automation. GitHub gives us a shared, versioned place to maintain the code and documentation that move through that process.
+
+::: {.incremental}
+- **Performance:** connect run results and performance issues to the exact code version, then tune that code in a controlled workflow.
+- **Maintenance:** keep source code, documentation, and change history together.
+- **Portability:** move the project between development environments and production tools without rebuilding it from scratch.
+- **Safer, more intentional changes:** review a visible diff, keep related changes together, and commit them instead of relying on undocumented edits on one machine.
+:::
+
 ## The project is the unit of work
 
 ````{mermaid}
+%%{init: {"htmlLabels": false, "flowchart": {"wrappingWidth": 120}}}%%
 flowchart LR
-  A[README: purpose and run steps] --> B[Inputs and configuration]
-  B --> C[main.R: one entry point]
-  C --> D[Scripts: ordered work]
-  D --> E[Outputs and report]
-  F[renv.lock + package repository] --> C
-  G[Git history + remote repo] --> A
+  A[README] --> B[Config]
+  B --> C[main.R]
+  C --> D[Scripts]
+  D --> E[Output]
+  F[renv.lock] --> C
+  G[Git] --> A
 ````
 
-A script by itself rarely explains enough to transfer the work.
+A project includes the context needed to run, understand, and maintain its code. A script by itself rarely explains enough to transfer the work.
 
 ## Start in GitHub, work from the clone
 
-1. Create an empty repository in the right account or organization.
+1. Create an empty repository or start from the `air-quality-demo` template.
 2. Clone it to the working location.
-3. Create the R project inside that clone.
+3. Open the `.Rproj` inside the clone, or create one if starting empty.
 4. Commit a small starting point and push it.
 
-```{.bash code-line-numbers="1-2|3-4"}
+You can do the same work in GitHub Desktop or the Git client built into your IDE: clone the repository, review changes, stage files, commit, and push.
+
+```{.bash code-line-numbers="1-2|3-5"}
 git clone https://github.com/ORG/air-quality-demo.git
 cd air-quality-demo
 
@@ -104,7 +118,7 @@ Documentation makes the intended workflow visible before implementation details 
 
 ## README: the project front door
 
-```{.markdown code-line-numbers="1-3|5-8|10-13"}
+```{.markdown code-line-numbers="1-3|5-8|9-12"}
 # Air quality example
 
 Show a small, reproducible R workflow using data shipped with R.
@@ -124,19 +138,20 @@ Keep the first run instruction correct and easy to find.
 ## Sketch the workflow and data flow
 
 ````{mermaid}
+%%{init: {"htmlLabels": false, "flowchart": {"wrappingWidth": 120}}}%%
 flowchart TD
-  A[Built-in airquality data] --> B[01_prepare_data.R]
-  B --> C[data/processed/airquality_clean.csv]
-  C --> D[02_summarize.R]
-  D --> E[results/monthly_summary.csv]
-  E --> F[reports/summary.qmd]
-  F --> G[HTML report]
+  A[airquality] --> B[Prepare]
+  B --> C[Clean]
+  C --> D[Summarize]
+  D --> E[Summary]
+  E --> F[Report]
+  F --> G[HTML]
   H[main.R] --> B
   H --> D
   H --> F
 ````
 
-The diagram is a quick map, not a substitute for the actual run instructions.
+The scripts are `R/01_prepare_data.R` and `R/02_summarize.R`; the report source is `reports/summary.qmd`.
 
 ## Inputs and outputs deserve names
 
@@ -146,20 +161,19 @@ Document, for each important file:
 - **Input:** source, owner, access method, and whether it can be shared.
 - **Transform:** script or step that reads it.
 - **Output:** location, format, and how to interpret it.
-- **Sensitive or large data:** keep it out of Git; provide approved access or a synthetic example.
+- **Sensitive or large data:** keep it out of Git. Document the approved access steps and resource path, then confirm with privacy or security staff how they want that information described and shared.
 :::
 
 ## A shallow structure people recognize
 
 Keep the top level minimal and nesting at three levels or fewer. Reuse the pattern, and create only the folders the project needs.
 
-````{.text code-line-numbers="1-5|6-10|11-14"}
+````{.text code-line-numbers="1-4|5-9|10-15"}
 air-quality-demo/
 ├── README.md
 ├── air-quality-demo.Rproj
 ├── main.R
 ├── config.R
-├── .Renviron.example
 ├── .gitignore
 ├── renv.lock
 ├── R/
@@ -176,11 +190,11 @@ Use the same names across projects so people spend less time learning the layout
 
 ## The R project file sets the context
 
-```{.text code-line-numbers="1-4"}
+```{.text code-line-numbers="1"}
 air-quality-demo.Rproj
 ```
 
-Open the `.Rproj` at the repository root. Project-relative paths then have a clear home, and RStudio starts the session in the project context.
+Open the `.Rproj` at the repository root. Project-relative paths then have a clear home, and RStudio starts the session in the project context. Some teams use `here::here()` to build project-root paths; this example uses the project working directory and base R path functions to keep dependencies light. Keep any user-specific home-directory path in local configuration instead of hard-coding a username into shared scripts.
 
 ::: {.incremental}
 - Avoid `setwd("C:/Users/.../project")`.
@@ -192,7 +206,7 @@ Open the `.Rproj` at the repository root. Project-relative paths then have a cle
 
 Tell the whole workflow in one place. Step through the orchestration, not a long script with every analysis detail.
 
-```{.r code-line-numbers="1-3|4-7|8-11"}
+```{.r code-line-numbers="1-2|3-5|6-10"}
 # main.R — run from the project root
 source("config.R")
 
@@ -207,9 +221,9 @@ if (!identical(status, 0L)) stop("Quarto report rendering failed.")
 
 The README gives the same entry point: `source("main.R")`.
 
-## Keep configuration separate from secrets
+## Keep configuration separate from credentials
 
-```{.r code-line-numbers="1-4"}
+```{.r code-line-numbers="1-5"}
 # config.R — tracked, shared project settings
 config <- list(
   complete_cases_only = TRUE,
@@ -217,34 +231,35 @@ config <- list(
 )
 ```
 
-```{.text code-line-numbers="1-3"}
-# .Renviron.example — safe template; copy to .Renviron locally
-API_TOKEN=replace_me
-DATA_ROOT=/path/to/approved/data
+```{.r code-line-numbers="1-2|3-5"}
+# Store a secret once in the operating system credential store.
+keyring::key_set("air-quality-api")
+
+# Retrieve it when the project needs it.
+api_token <- keyring::key_get("air-quality-api")
 ```
 
-Track reusable, nonsecret settings. Ignore `.Renviron` and keep credentials in environment variables or an approved secret store.
+Track reusable, non-sensitive settings in `config.R`. For local credentials, use the `keyring` package to store and retrieve secrets through the operating system credential store. For cloud automation, use the platform's approved secret store instead. The air-quality example itself needs no credentials.
 
 ## `.gitignore`: say what stays local
 
-```{.gitignore code-line-numbers="1-3|4-7|8-10"}
+```{.gitignore code-line-numbers="1-3|4-8|9-11"}
 .Rhistory
 .RData
 .Rproj.user/
-.Renviron
 renv/library/
 .quarto/
 _site/
 _freeze/
 **/*.quarto_ipynb
 
-# Local or restricted input data
+# Keep local and restricted data out of Git
 /data/raw/
 ```
 
 The rendered `index.html` is intentionally kept in Git as the viewing copy.
 
-Ignore generated files and local secrets. Keep the rules narrow enough that useful source files remain visible to Git.
+Ignore generated files and local data that do not belong in the repository. Keep the rules narrow enough that useful source files remain visible to Git.
 
 ## What goes in Git?
 
@@ -252,16 +267,14 @@ Ignore generated files and local secrets. Keep the rules narrow enough that usef
 - **Usually:** scripts, README, diagrams, `.Rproj`, config templates, Quarto sources, lockfile.
 - **Sometimes:** small, shareable input data and generated outputs when they support review.
 - **Usually not:** credentials, restricted data, machine-specific caches, large derived files.
-- **For restricted data:** document access requirements and provide a synthetic fixture if possible.
+- **For restricted data:** document the approved access process and resource path; ask privacy or security staff how they prefer this information to be shared.
 :::
-
-Never assume that a private repository is a data-governance approval.
 
 ## Record package dependencies with `renv`
 
 `renv.lock` records project package versions and sources; `restore()` rebuilds the project library from that record.
 
-```{.r code-line-numbers="1-2|3-4|5-6"}
+```{.r code-line-numbers="1-2|3-4|5-7"}
 renv::init()          # initialize the project library
 renv::install("knitr") # Quarto uses knitr to execute the report
 renv::snapshot()      # record the packages used by this project
@@ -277,6 +290,8 @@ Commit `renv.lock`. Do not commit the project package library.
 
 `renv` records the project’s package state. Posit Package Manager supplies a repository of packages; a date-frozen snapshot can help keep package availability consistent.
 
+[Posit Package Manager](https://packagemanager.posit.co/) · [How repository snapshots work](https://docs.posit.co/rspm/admin/repositories.html#snapshot-identifiers)
+
 ```{.r code-line-numbers="1-3"}
 options(repos = c(
   CRAN = "https://packagemanager.posit.co/cran/2026-12-02"
@@ -288,26 +303,28 @@ Use the repository your organization supports. Also record the R version and sys
 ## Reproducibility has layers
 
 ````{mermaid}
+%%{init: {"htmlLabels": false, "flowchart": {"wrappingWidth": 120}}}%%
 flowchart LR
-  A[Code and workflow] --> E[Can rerun the analysis]
-  B[Package versions and source] --> E
-  C[Input data and provenance] --> E
-  D[R version, OS, system tools] --> E
-  E --> F[Expected output and checks]
+  A[Code] --> E[Rerun]
+  B[Packages] --> E
+  C[Data] --> E
+  D[Runtime] --> E
+  E --> F[Results]
 ````
 
 Be explicit about what the project records and what still depends on external access or infrastructure.
 
 ## Git: small changes, visible history
 
-```{.bash code-line-numbers="1-3|4-6|7-9"}
+```{.bash code-line-numbers="1-2|3-5"}
 git status
 git diff
-
 git add README.md main.R R/
 git commit -m "Add documented analysis workflow"
 git push
 ```
+
+The GitHub Desktop app and IDE Git clients provide the same core actions: review changes, stage files, commit, and push. The command-line example shows those steps explicitly; it is one interface among several.
 
 Commit coherent steps. A collaborator can review what changed, when, and why.
 
@@ -331,7 +348,7 @@ A useful shared repository includes:
 - Dependencies and package repository source recorded.
 - Data access and sensitivity explained.
 - No secrets or restricted files committed.
-- A small sample or synthetic data when it helps people learn the workflow.
+- For restricted data, an approved resource path and access process, reviewed with privacy or security staff.
 :::
 
 ## Share the source and the rendered deck
@@ -346,7 +363,7 @@ The Quarto source and its supporting files are the maintainable project. The ren
 
 ## The final check: a fresh clone
 
-```{.bash code-line-numbers="1-4|5-8"}
+```{.bash code-line-numbers="1-4|5-6"}
 git clone https://github.com/ORG/air-quality-demo.git
 cd air-quality-demo
 
@@ -360,12 +377,13 @@ Can a new person get the expected output without guessing the order, paths, or p
 ## A project template saves relearning
 
 ````{mermaid}
+%%{init: {"htmlLabels": false, "flowchart": {"wrappingWidth": 120}}}%%
 flowchart TD
-  A[Clone empty remote] --> B[Document purpose and flow]
-  B --> C[Use familiar shallow structure]
-  C --> D[Record config and dependencies]
-  D --> E[Commit and share safely]
-  E --> F[Fresh clone reruns main.R]
+  A[Template] --> B[Describe]
+  B --> C[Layout]
+  C --> D[Packages]
+  D --> E[Commit]
+  E --> F[Rerun]
 ````
 
 Reuse the template, then add only what this project needs.
@@ -387,7 +405,8 @@ Reuse the template, then add only what this project needs.
 - [Quarto Mermaid diagrams](https://quarto.org/docs/authoring/diagrams.html)
 - [Quarto project execution directory](https://quarto.org/docs/projects/code-execution.html)
 - [renv](https://rstudio.github.io/renv/)
-- [Posit Package Manager: repositories and snapshots](https://docs.posit.co/rspm/admin/repositories.html)
-- [R startup files and `.Renviron`](https://stat.ethz.ch/R-manual/R-devel/library/base/html/Startup.html)
+- [Posit Package Manager](https://packagemanager.posit.co/)
+- [Posit Package Manager snapshots](https://docs.posit.co/rspm/admin/repositories.html#snapshot-identifiers)
+- [keyring package](https://CRAN.R-project.org/package=keyring)
 - [GitHub: ignore files](https://docs.github.com/en/get-started/git-basics/ignoring-files)
 - [GitHub: store secrets safely](https://docs.github.com/en/get-started/learning-to-code/storing-your-secrets-safely)

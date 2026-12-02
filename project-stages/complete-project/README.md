@@ -21,7 +21,7 @@ Creates cleaned data, a monthly summary, and an HTML report.
 - Project packages restored from the generated `renv.lock`
 
 ## Data and configuration
-`config.R` contains shared, nonsecret options. Keep credentials and machine-specific settings in a local `.Renviron` file; never commit it.
+`config.R` contains shared, non-sensitive project settings. If the project needs local credentials, use `keyring` with the operating system credential store; cloud automation should use its approved secret store. This example uses built-in data and needs no credentials.
 
 ## First-time setup
 
@@ -30,7 +30,7 @@ Creates cleaned data, a monthly summary, and an HTML report.
 3. On a new clone, run `renv::restore()`.
 4. Run `source("main.R")`.
 
-The project `_quarto.yml` sets `execute-dir: project`, so the report can read the generated results from the project root. The separate slide project includes the GitHub Pages publish workflow.
+The project `_quarto.yml` sets `execute-dir: project`, so the report can read the generated results from the project root.
 
 ## Structure rules
 
