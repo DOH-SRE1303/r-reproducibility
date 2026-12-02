@@ -6,6 +6,8 @@ date: ""
 format:
   revealjs:
     theme: [default, slides.scss]
+    output-file: index.html
+    embed-resources: true
     slide-number: "c/t"
     progress: true
     controls: true
@@ -232,11 +234,15 @@ Track reusable, nonsecret settings. Ignore `.Renviron` and keep credentials in e
 .Renviron
 renv/library/
 .quarto/
+_site/
 _freeze/
+**/*.quarto_ipynb
 
 # Local or restricted input data
 /data/raw/
 ```
+
+The rendered `index.html` is intentionally kept in Git as the viewing copy.
 
 Ignore generated files and local secrets. Keep the rules narrow enough that useful source files remain visible to Git.
 
@@ -328,32 +334,15 @@ A useful shared repository includes:
 - A small sample or synthetic data when it helps people learn the workflow.
 :::
 
-## GitHub Pages: publish the slides
+## Share the source and the rendered deck
 
-For a repository project, Quarto documents three publication routes. For this deck, use a GitHub Action to render and publish after pushes to `main`.
+The Quarto source and its supporting files are the maintainable project. The rendered `index.html` is a convenient viewing copy that can be reviewed directly from the repository.
 
-```{.yaml code-line-numbers="1-5|6-12|13-19"}
-name: Quarto Publish
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
-jobs:
-  publish:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7
-      - uses: quarto-dev/quarto-actions/setup@v2
-      - uses: quarto-dev/quarto-actions/publish@v2
-        with:
-          target: gh-pages
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-```
-
-Run `quarto publish gh-pages` once locally to create its publish configuration; then commit it and enable Actions write permission.
+::: {.incremental}
+- Keep the source, styling, and project configuration together.
+- Re-render the HTML after changing the source, then commit the updated output when it is ready to share.
+- Embedding resources keeps the deck in one HTML file for ordinary viewing.
+:::
 
 ## The final check: a fresh clone
 
@@ -396,7 +385,6 @@ Reuse the template, then add only what this project needs.
 
 - [Quarto Revealjs presentations](https://quarto.org/docs/presentations/revealjs/)
 - [Quarto Mermaid diagrams](https://quarto.org/docs/authoring/diagrams.html)
-- [Quarto GitHub Pages](https://quarto.org/docs/publishing/github-pages.html)
 - [Quarto project execution directory](https://quarto.org/docs/projects/code-execution.html)
 - [renv](https://rstudio.github.io/renv/)
 - [Posit Package Manager: repositories and snapshots](https://docs.posit.co/rspm/admin/repositories.html)
